@@ -83,9 +83,10 @@ python3 -m http.server 8000
 архива, загрузка файлов через мобильный браузер, включение Pages и проверка
 результата.
 
-Важно: сейчас в метатегах стоит заглушка `https://username.github.io/neira/`.
-Перед публикацией замените её на свой адрес, иначе canonical будет указывать
-на чужой сайт.
+Важно: адрес сайта уже подставлен — `https://demeanor67-star.github.io/Neira-chat/`.
+Он прописан в `canonical`, Open Graph, JSON-LD, `sitemap.xml` и `robots.txt`.
+Если смените логин GitHub, имя репозитория или подключите свой домен, обновите
+адрес в этих четырёх файлах.
 
 Уже подготовлено: `canonical`, Open Graph, `robots`-мета, JSON-LD, `robots.txt`,
 `sitemap.xml` и страница «О проекте» с текстом.

@@ -1,8 +1,8 @@
 # Статический чат «Нейра». Служебный файл для поисковых роботов.
-# Внимание: при размещении в подпапке (например, username.github.io/neira/)
+# Внимание: при размещении в подпапке (например, /Neira-chat/)
 # робот берёт robots.txt только из корня домена — см. DEPLOY.md, раздел «Нюанс».
 
 User-agent: *
 Allow: /
 
-Sitemap: https://username.github.io/neira/sitemap.xml
+Sitemap: https://demeanor67-star.github.io/Neira-chat/sitemap.xml
