@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>О проекте «Нейра» — как устроен чат с ИИ в браузере</title>
+  <meta name="description" content="«Нейра» — демонстрационный чат с ИИ на чистом HTML, CSS и JavaScript: демо-режим без ключа, подключение OpenAI, Gemini или GigaChat, хранение истории в браузере.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <script>
+    // Тема до отрисовки, чтобы не мигало белым.
+    (function () {
+      try {
+        var saved = localStorage.getItem('neira.theme');
+        document.documentElement.dataset.theme = saved
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (e) { /* приватный режим */ }
+    })();
+  </script>
+
+  <!-- Перед публикацией замените username.github.io/neira на свой адрес (см. DEPLOY.md) -->
+  <link rel="canonical" href="https://username.github.io/neira/about.html">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Нейра">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="О проекте «Нейра» — как устроен чат с ИИ в браузере">
+  <meta property="og:description" content="Демонстрационный чат с ИИ на чистом HTML, CSS и JavaScript: демо-режим без ключа и подключение своего API.">
+  <meta property="og:url" content="https://username.github.io/neira/about.html">
+
+  <link rel="stylesheet" href="about.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-head">
+    <div class="wrap head-inner">
+      <a class="brand" href="./" aria-label="Нейра — открыть чат">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+            <path d="M12 3.4 13.9 9.1l5.7 1.9-5.7 1.9L12 18.6l-1.9-5.7L4.4 11l5.7-1.9Z"/>
+          </svg>
+        </span>
+        <span class="brand-name">Нейра</span>
+      </a>
+
+      <div class="head-right">
+        <a class="head-link" href="./">Открыть чат</a>
+        <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Переключить тему" title="Переключить тему">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap page" id="content">
+    <p class="eyebrow">О проекте</p>
+    <h1>«Нейра» — чат с ИИ, который работает прямо в браузере</h1>
+    <p class="lead">
+      Это демонстрационный веб-чат в духе ChatGPT, Gemini и GigaChat: интерфейс
+      на чистом HTML, CSS и JavaScript, без сборки, фреймворков и серверной части.
+      История диалогов хранится в вашем браузере, а подключить настоящую модель
+      можно своим API-ключом.
+    </p>
+    <p class="meta">Обновлено <time datetime="2026-12-03">3 декабря 2026</time> · демо-проект</p>
+
+    <section>
+      <h2>Что это такое</h2>
+      <p>
+        «Нейра» — не продукт и не очередной «ИИ-стартап». Это аккуратно собранный
+        интерфейс чата, по которому видно, как устроены большие ассистенты:
+        лента сообщений, история в боковой панели, потоковый ответ, поле ввода
+        с авторастом, тёмная тема и настройки подключения.
+      </p>
+      <p>Из чего он состоит:</p>
+      <ul>
+        <li>три статических файла — разметка, стили и логика;</li>
+        <li>отдельный модуль с демо-ответами, который работает без сети;</li>
+        <li>хранение диалогов в <code>localStorage</code>, без базы данных и регистрации;</li>
+        <li>безопасный рендер Markdown: HTML из ответа экранируется.</li>
+      </ul>
+      <p>
+        Код открыт и читается целиком — это удобная отправная точка, если вы
+        хотите сделать свой чат, встроить ассистента в лендинг или разобраться,
+        как работает потоковый вывод.
+      </p>
+    </section>
+
+    <section>
+      <h2>Как это работает</h2>
+
+      <h3>Демо-режим</h3>
+      <p>
+        По умолчанию включён режим без ключа. В нём нет языковой модели: ответ
+        выбирается по ключевым словам из заранее написанных заготовок — про код,
+        письмо, план учёбы, идеи для постов и несколько простых объяснений.
+        В самих ответах это сказано прямо. Такой режим нужен, чтобы проверить
+        интерфейс, не тратя токены.
+      </p>
+
+      <h3>Свой API</h3>
+      <p>
+        В настройках можно выбрать провайдера — OpenAI-совместимый сервис,
+        Google Gemini или GigaChat — и вставить ключ. Дальше браузер отправляет
+        запрос напрямую провайдеру, а ответ приходит потоком и печатается
+        по мере генерации.
+      </p>
+      <p>
+        Важная оговорка: ключ при этом лежит в браузере и виден в исходниках
+        страницы. Для публичного сайта нужен сервер-посредник, который хранит
+        ключ у себя. Часть провайдеров к тому же блокирует браузерные запросы
+        (CORS) — тогда понадобится тот же посредник.
+      </p>
+    </section>
+
+    <section>
+      <h2>Что умеет</h2>
+      <ul>
+        <li>вести несколько диалогов и возвращаться к ним после перезагрузки;</li>
+        <li>показывать ответ по частям и останавливать генерацию;</li>
+        <li>перегенерировать ответ кнопкой «Ещё вариант»;</li>
+        <li>копировать код из блоков одним нажатием;</li>
+        <li>работать на телефоне: боковая панель открывается кнопкой;</li>
+        <li>переключаться между светлой и тёмной темой;</li>
+        <li>управляться с клавиатуры: <kbd>Enter</kbd> — отправить, <kbd>Shift</kbd> + <kbd>Enter</kbd> — новая строка, <kbd>Ctrl</kbd> + <kbd>K</kbd> — новый чат.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Приватность</h2>
+      <p>
+        Никакой аналитики, cookies и внешних скриптов: страница не загружает
+        ничего со сторонних доменов. Сообщения и настройки лежат в
+        <code>localStorage</code> вашего браузера — они не уходят на сервер,
+        потому что сервера у проекта нет. Если очистить данные сайта в браузере,
+        история исчезнет.
+      </p>
+      <p>
+        API-ключ тоже хранится локально. Не вставляйте его на чужом компьютере
+        и не публикуйте скриншоты настроек.
+      </p>
+    </section>
+
+    <section>
+      <h2>Ограничения</h2>
+      <ul>
+        <li>нет загрузки файлов и картинок, нет голосового ввода;</li>
+        <li>нет синхронизации между устройствами и общего доступа к диалогам;</li>
+        <li>демо-ответы — шаблоны, а не рассуждения модели;</li>
+        <li>ключи не проверяются при сохранении: ошибка видна только в первом ответе.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Частые вопросы</h2>
+
+      <details open>
+        <summary>Нужен ли ключ, чтобы попробовать?</summary>
+        <p>Нет. Откройте чат и нажмите любую подсказку на стартовом экране — ответ появится без ключа и без интернета.</p>
+      </details>
+
+      <details>
+        <summary>Это настоящий искусственный интеллект?</summary>
+        <p>В демо-режиме — нет, это набор заранее написанных ответов. Настоящий ответ генерирует провайдер, ключ которого вы подключили в настройках.</p>
+      </details>
+
+      <details>
+        <summary>Куда деваются сообщения?</summary>
+        <p>В <code>localStorage</code> браузера. Они не покидают устройство и доступны только вам. Очистка данных сайта удаляет историю.</p>
+      </details>
+
+      <details>
+        <summary>Почему Gemini или GigaChat не отвечают?</summary>
+        <p>Скорее всего, провайдер запрещает запросы из браузера (CORS) или ключ указан неверно. Для стабильной работы нужен сервер-посредник — об этом сказано в README проекта.</p>
+      </details>
+
+      <details>
+        <summary>Можно ли поставить чат на свой сайт?</summary>
+        <p>Да. Это статические файлы: достаточно скопировать их на любой хостинг и открыть <code>index.html</code>. Подробная инструкция — в файле DEPLOY.md.</p>
+      </details>
+    </section>
+
+    <div class="cta">
+      <a class="btn" href="./">Открыть чат</a>
+      <span class="cta-note">Без регистрации и установки</span>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-inner">
+      <p>© 2026 «Нейра». Демонстрационный проект.</p>
+      <p><a href="./">Чат</a> · <a href="about.html">О проекте</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+      var root = document.documentElement;
+      var button = document.getElementById('theme-toggle');
+      var meta = document.querySelector('meta[name="theme-color"]');
+
+      function apply(theme) {
+        root.dataset.theme = theme;
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#101114' : '#ffffff');
+        if (button) {
+          var label = theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
+          button.setAttribute('aria-label', label);
+          button.setAttribute('title', label);
+        }
+        try { localStorage.setItem('neira.theme', theme); } catch (e) { /* приватный режим */ }
+      }
+
+      try {
+        var saved = localStorage.getItem('neira.theme');
+        apply(saved ? saved : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      } catch (e) {
+        apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+      }
+
+      if (button) {
+        button.addEventListener('click', function () {
+          apply(root.dataset.theme === 'dark' ? 'light' : 'dark');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
